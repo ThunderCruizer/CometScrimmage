@@ -15,12 +15,16 @@ import org.firstinspires.ftc.teamcode.COMMAND.DriveCommand;
 import org.firstinspires.ftc.teamcode.COMMAND.FlyWheelCommand;
 import org.firstinspires.ftc.teamcode.SUBSYSTEM.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.SUBSYSTEM.FlyWheel_Subsytem;
+import org.firstinspires.ftc.teamcode.SUBSYSTEM.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.SUBSYSTEM.TransferSubsystem;
 
 @Config
 @TeleOp(name = "TeleOp")
 public class TeleOp1 extends CommandOpMode {
     private DriveSubsystem driveSubsystem;
     private FlyWheel_Subsytem flyWheelSubsystem;
+    private IntakeSubsystem intakeSubsystem;
+    private TransferSubsystem transferSubsystem;
     private GamepadEx gamepad1Ex;
 
     public static double targetrpm = 1200;
@@ -30,25 +34,28 @@ public class TeleOp1 extends CommandOpMode {
     public static double kF = 2.0;
 
     private boolean flywheelEnabled = false;
+    private boolean intakeRequested = false;
 
     @Override
     public void initialize() {
-        driveSubsystem = new DriveSubsystem();
+//        driveSubsystem = new DriveSubsystem();
         flyWheelSubsystem = new FlyWheel_Subsytem();
-        driveSubsystem.init(hardwareMap);
+        intakeSubsystem = new IntakeSubsystem(hardwareMap);
+        transferSubsystem = new TransferSubsystem(hardwareMap);
+//        driveSubsystem.init(hardwareMap);
         flyWheelSubsystem.init(hardwareMap);
         gamepad1Ex = new GamepadEx(gamepad1);
 
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
-        new DriveCommand(
-                driveSubsystem,
-                () -> (double) -gamepad1.left_stick_y,
-                () -> (double) gamepad1.left_stick_x,
-                () -> (double) gamepad1.right_stick_x
-        ).schedule();
+//        new DriveCommand(
+//                driveSubsystem,
+//                () -> (double) -gamepad1.left_stick_y,
+//                () -> (double) gamepad1.left_stick_x,
+//                () -> (double) gamepad1.right_stick_x
+//        ).schedule();
 
-        flyWheelSubsystem.setDefaultCommand (new RunCommand(() -> {
+        flyWheelSubsystem.setDefaultCommand(new RunCommand(() -> {
             if (flywheelEnabled) {
                 flyWheelSubsystem.spinUp(targetrpm, kP, kI, kD, kF);
             } else {
@@ -56,9 +63,28 @@ public class TeleOp1 extends CommandOpMode {
             }
         }, flyWheelSubsystem));
 
+        intakeSubsystem.setDefaultCommand(new RunCommand(() -> {
+            if (gamepad1.left_trigger > 0.1) {
+                intakeSubsystem.outtake();
+            } else if (intakeRequested || gamepad1.right_trigger > 0.1) {
+                intakeSubsystem.intake();
+            } else {
+                intakeSubsystem.off();
+            }
+        }, intakeSubsystem));
+
         new GamepadButton(gamepad1Ex, GamepadKeys.Button.A)
+                .whenPressed(new InstantCommand(() -> {
+                    intakeRequested = true;
+                    transferSubsystem.open();
+                }))
+                .whenReleased(new InstantCommand(() -> {
+                    intakeRequested = false;
+                    transferSubsystem.close();
+                }));
+        new GamepadButton(gamepad1Ex, GamepadKeys.Button.X)
                 .whenPressed(new InstantCommand(() -> flywheelEnabled = true));
-        new GamepadButton(gamepad1Ex, GamepadKeys.Button.B)
+        new GamepadButton(gamepad1Ex, GamepadKeys.Button.Y)
                 .whenPressed(new InstantCommand(() -> flywheelEnabled = false));
     }
 
