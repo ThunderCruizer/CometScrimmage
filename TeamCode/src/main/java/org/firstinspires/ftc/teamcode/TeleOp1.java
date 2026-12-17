@@ -1,22 +1,27 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.SUBSYSTEM.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.SUBSYSTEM.FlyWheel_Subsytem;
 
+@Config
 @TeleOp(name = "TeleOp")
 public class TeleOp1 extends OpMode {
 
     public DriveSubsystem driveSubsystem = new DriveSubsystem();
     public FlyWheel_Subsytem flyWheelSubsytem = new FlyWheel_Subsytem();
 
-    public double rpm = 1200;
-    public double kP = 0;
-    public double kI = 0;
-    public double kD = 0;
-    public double kF = 0;
+    public static double targetrpm = 1200;
+
+    public static double kP = 0;
+    public static double kI = 0;
+    public static double kD = 0;
+    public static double kF = 1.0;
 
 
 
@@ -27,6 +32,8 @@ public class TeleOp1 extends OpMode {
 
         driveSubsystem.init(hardwareMap);
         flyWheelSubsytem.init(hardwareMap);
+
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
 
     }
@@ -45,11 +52,20 @@ public class TeleOp1 extends OpMode {
 
 
         if(shoot) {
-            flyWheelSubsytem.spinUp(rpm, kP, kI, kD, kF);
+            flyWheelSubsytem.spinUp(targetrpm, kP, kI, kD, kF);
         }
         else{
-            flyWheelSubsytem.spinUp(0,kP, kI, kD, kF);
+            flyWheelSubsytem.stop();
         }
+
+        double currentTarget = shoot ? targetrpm : 0;
+        double actualRPM = flyWheelSubsytem.getRPM();
+
+        telemetry.addData("Flywheel Enabled", shoot);
+        telemetry.addData("Target RPM", currentTarget);
+        telemetry.addData("Actual RPM", "%.0f", actualRPM);
+        telemetry.addData("RPM Error", "%.0f", currentTarget - actualRPM);
+        telemetry.update();
 
     }
 }

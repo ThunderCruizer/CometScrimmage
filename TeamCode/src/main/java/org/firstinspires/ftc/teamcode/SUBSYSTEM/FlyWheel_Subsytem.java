@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.SUBSYSTEM;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -23,9 +22,10 @@ public class FlyWheel_Subsytem {
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         shooter.setDirection(DcMotorSimple.Direction.FORWARD);
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         pid = new PIDController(0,0,0);
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
     }
 
 
@@ -55,6 +55,15 @@ public class FlyWheel_Subsytem {
 
         shooter.setPower(power);
 
+    }
+
+    public void stop() {
+        shooter.setPower(0);
+        pid.reset();
+    }
+
+    public double getRPM() {
+        return shooter.getVelocity() * 60.0 / 28;
     }
 
 }
