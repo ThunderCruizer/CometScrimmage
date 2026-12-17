@@ -2,13 +2,14 @@ package org.firstinspires.ftc.teamcode.SUBSYSTEM;
 
 
 import com.arcrobotics.ftclib.controller.PIDController;
+import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
-public class FlyWheel_Subsytem {
+public class FlyWheel_Subsytem extends SubsystemBase {
 
     public DcMotorEx shooter;
 

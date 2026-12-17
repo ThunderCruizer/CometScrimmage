@@ -1,12 +1,13 @@
 package org.firstinspires.ftc.teamcode.SUBSYSTEM;
 
+import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
-public class DriveSubsystem {
+public class DriveSubsystem extends SubsystemBase {
 
     public DcMotorEx backLeft;
     public DcMotorEx backRight;
