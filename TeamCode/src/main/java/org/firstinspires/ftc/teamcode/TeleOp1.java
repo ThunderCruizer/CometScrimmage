@@ -27,11 +27,11 @@ public class TeleOp1 extends CommandOpMode {
     private TransferSubsystem transferSubsystem;
     private GamepadEx gamepad1Ex;
 
-    public static double targetrpm = 1200;
-    public static double kP = 0;
+    public static double targetrpm = 2000;
+    public static double kP = 0.0002;
     public static double kI = 0;
     public static double kD = 0;
-    public static double kF = 2.0;
+    public static double kF = 1.45;
 
     private boolean flywheelEnabled = false;
     private boolean intakeRequested = false;
